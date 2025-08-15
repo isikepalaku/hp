@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Mobile Data Processor
 
-## Getting Started
+Aplikasi web sederhana untuk memproses data pelanggan dengan format CP (Customer Profile) dan menambahkan timestamp Jakarta.
 
-First, run the development server:
+## 🚀 Fitur
+
+- ✅ Input data dengan format CP
+- ✅ Auto-generated ID (maksimal 3 digit)
+- ✅ Timestamp otomatis dengan timezone Jakarta (WIB)
+- ✅ Masking MSISDN untuk privasi
+- ✅ Copy to clipboard
+- ✅ Responsive design untuk mobile
+- ✅ Animasi fade-in untuk UX yang lebih baik
+
+## 📱 Cara Penggunaan
+
+1. Buka halaman Data Processor
+2. Paste data dengan format seperti berikut:
+```
+MSISDN: 6285232200026
+Age: 0 min
+LAC: 745559
+CI: 21
+LONG: 112.780701
+LAT: -7.280161
+IMSI: 510103242200026
+IMEI: 35413692558418
+Alamat: PROP:JAWA TIMUR,KAB:KOTA SURABAYA,KEC:MULYOREJO,KEL:KEL. MANYAR SABRANGAN
+Map: http://maps.google.com/maps?q=-7.280161,112.780701
+```
+3. Klik tombol "🔄 Proses Data"
+4. Hasil akan ditampilkan dengan format:
+```
+Tanggal: 2025-08-15 Jam: 15:28:49
+6281#####0001
+Age: 0 min
+ID: 51
+DEVICE: 35042481275987
+Alamat: PROP:DKI JAKARTA,KAB:JAKARTA SELATAN,KEC:SETIABUDI,KEL:KEL. KARET KUNINGAN
+Map: http://maps.google.com/maps?q=-6.222491,106.832918
+```
+5. Klik "📋 Salin" untuk copy hasil ke clipboard
+
+## 🛠️ Teknologi
+
+- **Next.js 15** - React framework
+- **Tailwind CSS** - Utility-first CSS framework
+- **TypeScript** - Type safety
+- **Vercel** - Deployment platform
+
+## 💻 Development
+
+### Prerequisites
+- Node.js 18+ 
+- npm atau yarn
+
+### Installation
 
 ```bash
+# Clone repository
+git clone https://github.com/isikepalaku/hp.git
+
+# Masuk ke direktori project
+cd hp
+
+# Install dependencies
+npm install
+
+# Jalankan development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000) di browser.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## 📦 Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Build untuk production
+npm run build
 
-## Learn More
+# Jalankan production build
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 🌐 Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Project ini di-deploy menggunakan [Vercel Platform](https://vercel.com).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/isikepalaku/hp)
 
-## Deploy on Vercel
+## 📝 License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+MIT
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 👨‍💻 Author
+
+- GitHub: [@isikepalaku](https://github.com/isikepalaku)
