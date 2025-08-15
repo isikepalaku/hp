@@ -33,18 +33,91 @@ export default function DataProcessor() {
     // Generate random ID (max 3 digits)
     const randomId = Math.floor(Math.random() * 1000);
 
-    // Parse the input data
+    // Parse the input data - support all formats
     const lines = inputData.split('\n').filter(line => line.trim());
     const dataMap: { [key: string]: string } = {};
     
+    // Check format types
+    const isLodayaFormat = lines.some(line => line.includes('.:: RESULT'));
+    const isEmojiFormat = lines.some(line => line.includes('📡') || line.includes('🏠') || line.includes('💻'));
+    
     lines.forEach(line => {
-      const match = line.match(/^([^:]+):\s*(.+)$/);
+      // Skip header lines, dates, and emoji headers
+      if (line.includes('.:: RESULT') || 
+          line.match(/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}$/) ||
+          line.includes('📡') || line.includes('🏠') || line.includes('💻') ||
+          line.toLowerCase() === 'result' ||
+          line.includes('NETWORK INFORMATION') || 
+          line.includes('ADDRESS INFORMATION') || 
+          line.includes('DEVICE INFORMATION')) {
+        return;
+      }
+      
+      // Support all formats: "- KEY : value", "KEY : value" and "KEY: value"
+      let match = line.match(/^-?\s*([^:]+)\s*:\s*(.+)$/);
       if (match) {
-        const key = match[1].trim();
+        let key = match[1].trim().toUpperCase();
         const value = match[2].trim();
-        dataMap[key] = value;
+        
+        // Normalize key names for all formats
+        if (key === 'TANGGAL' || key === 'TIMESTAMP') return; // Skip dates
+        if (key === 'PROVIDER' || key === 'BRAND' || key === 'MODEL') return; // Skip extra info
+        
+        // Handle different key variations
+        if (key === 'PERIOD') {
+          dataMap['Age'] = value;
+        } else if (key === 'KOORDINAT') {
+          const coords = value.split(',');
+          if (coords.length === 2) {
+            dataMap['LAT'] = coords[0].trim();
+            dataMap['LONG'] = coords[1].trim();
+          }
+        } else if (key === 'LATITUDE' || key === 'LAT') {
+          dataMap['LAT'] = value;
+        } else if (key === 'LONGITUDE' || key === 'LONG') {
+          dataMap['LONG'] = value;
+        } else if (key === 'MAPS' || key === 'MAP' || key === 'LOKASI') {
+          dataMap['Map'] = value;
+        } else if (key === 'CELLID') {
+          dataMap['CI'] = value;
+        } else if (key === 'ALAMAT' || key === 'ALAMAT 1') {
+          if (key === 'ALAMAT 1' || !dataMap['Alamat']) {
+            dataMap['Alamat'] = value;
+          }
+        } else if (key === 'PROVINCE' || key === 'PROVINSI') {
+          // Build address from components if not already set
+          if (!dataMap['Alamat']) {
+            dataMap['Province'] = value;
+          }
+        } else if (key === 'KAB' || key === 'KABUPATEN') {
+          if (!dataMap['Alamat']) {
+            dataMap['Kab'] = value;
+          }
+        } else if (key === 'KEC') {
+          if (!dataMap['Alamat']) {
+            dataMap['Kec'] = value;
+          }
+        } else if (key === 'KEL') {
+          if (!dataMap['Alamat']) {
+            dataMap['Kel'] = value;
+          }
+        } else if (key === 'AGE') {
+          dataMap['Age'] = value;
+        } else {
+          dataMap[key] = value;
+        }
       }
     });
+    
+    // Build address from components if needed
+    if (!dataMap['Alamat'] && (dataMap['Province'] || dataMap['Kab'] || dataMap['Kec'] || dataMap['Kel'])) {
+      const addressParts = [];
+      if (dataMap['Kel']) addressParts.push('KEL: ' + dataMap['Kel']);
+      if (dataMap['Kec']) addressParts.push('KEC: ' + dataMap['Kec']);
+      if (dataMap['Kab']) addressParts.push('KAB: ' + dataMap['Kab']);
+      if (dataMap['Province']) addressParts.push('PROP: ' + dataMap['Province']);
+      dataMap['Alamat'] = addressParts.join(', ');
+    }
 
     // Format MSISDN (mask middle digits)
     let formattedMsisdn = dataMap['MSISDN'] || '-';
@@ -52,14 +125,21 @@ export default function DataProcessor() {
       formattedMsisdn = formattedMsisdn.substring(0, 4) + '#####' + formattedMsisdn.substring(formattedMsisdn.length - 4);
     }
 
+    // Get device ID - check both IMEI and DEVICE fields
+    const deviceId = dataMap['IMEI'] || dataMap['DEVICE'] || '-';
+    const deviceValue = (deviceId === 'NULL' || deviceId === 'null' || !deviceId || deviceId === '-') ? '-' : deviceId;
+    
+    // Handle Age field - might not exist in lodaya format
+    const ageValue = dataMap['Age'] || dataMap['AGE'] || '0 min';
+
     // Format the processed data according to output.md format
     const formatted = `Tanggal: ${jakartaDate} Jam: ${jakartaTime}
 ${formattedMsisdn}
-Age: ${dataMap['Age'] || '-'}
+Age: ${ageValue}
 ID: ${randomId}
-DEVICE: ${dataMap['IMEI'] || '-'}
-Alamat: ${dataMap['Alamat'] || '-'}
-Map: ${dataMap['Map'] || '-'}`;
+DEVICE: ${deviceValue}
+Alamat: ${dataMap['Alamat'] || dataMap['ALAMAT'] || '-'}
+Map: ${dataMap['Map'] || dataMap['MAPS'] || '-'}`;
 
     setProcessedData(formatted);
     setCopySuccess(false);
@@ -92,16 +172,12 @@ Map: ${dataMap['Map'] || '-'}`;
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Input Data (Format CP)
+                Input Data 
               </label>
               <textarea
                 value={inputData}
                 onChange={(e) => setInputData(e.target.value)}
-                placeholder="Paste data disini...
-MSISDN: 6285232200026
-Age: 0 min
-LAC: 745559
-..."
+                placeholder="Paste data disini"
                 className="w-full h-48 p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none font-mono text-sm text-black placeholder-gray-400"
               />
             </div>
@@ -149,7 +225,7 @@ LAC: 745559
         </div>
 
         <div className="mt-4 text-center text-xs text-gray-600">
-          💡 Tip: Data akan diproses dengan waktu Jakarta (WIB)
+          💡 Data parser
         </div>
       </div>
     </div>

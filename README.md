@@ -4,18 +4,21 @@ Aplikasi web sederhana untuk memproses data pelanggan dengan format CP (Customer
 
 ## 🚀 Fitur
 
-- ✅ Input data dengan format CP
+- ✅ Support 3 format data (CP, Hijrah, Lodaya)
 - ✅ Auto-generated ID (maksimal 3 digit)
 - ✅ Timestamp otomatis dengan timezone Jakarta (WIB)
 - ✅ Masking MSISDN untuk privasi
 - ✅ Copy to clipboard
 - ✅ Responsive design untuk mobile
 - ✅ Animasi fade-in untuk UX yang lebih baik
+- ✅ Smart parser untuk berbagai format input
 
 ## 📱 Cara Penggunaan
 
 1. Buka halaman Data Processor
-2. Paste data dengan format seperti berikut:
+2. Paste data dengan salah satu format berikut:
+
+**Format CP:**
 ```
 MSISDN: 6285232200026
 Age: 0 min
@@ -27,6 +30,34 @@ IMSI: 510103242200026
 IMEI: 35413692558418
 Alamat: PROP:JAWA TIMUR,KAB:KOTA SURABAYA,KEC:MULYOREJO,KEL:KEL. MANYAR SABRANGAN
 Map: http://maps.google.com/maps?q=-7.280161,112.780701
+```
+
+**Format Hijrah:**
+```
+MSISDN: 6285756347623
+AGE: 0 min
+CGI: 510-1-31392-25103619(4G)
+KOORDINAT: 0.87657,124.70193
+IMEI: NULL
+ALAMAT: Totokrata, Minahasa Tenggara
+MAPS: http://maps.google.com/maps?q=0.87657,124.70193
+```
+
+**Format Lodaya:**
+```
+.:: RESULT FOR 6288704276XXX ::.
+2025-08-15 15:20:43
+
+MSISDN : 6288704276XXX
+PROVIDER : SMARTFREN
+
+LATITUDE : -5.11272
+LONGITUDE : 119.4231
+
+ALAMAT : JALAN BARUKANG RAYA, GUSUNG, UJUNG TANAH
+ALAMAT 1 : Jl. Barukang Raya No.124, Gusung, Makassar
+
+MAP : https://maps.google.com/maps?q=-5.11272,119.4231
 ```
 3. Klik tombol "🔄 Proses Data"
 4. Hasil akan ditampilkan dengan format:
