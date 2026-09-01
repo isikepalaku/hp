@@ -349,75 +349,6 @@ Map: ${mapValue}`;
     setCopySuccess(false);
   };
 
-  const loadSample = (type: string) => {
-    switch (type) {
-      case 'formatnew':
-        setInputData(`WARNING!!!DILARANG MENYEBARKAN TEXT INI
-
-─────────────────────
-◉ MSISDN : 6283160368754
-◉ PERIOD : 0 mins 2026-09-01 15:19
-◉ TAC : 
-◉ ENB : 
-◉ LAC : NULL
-◉ LAT : -3.23929
-◉ LONG : 105.33874
-◉ IMEI : 869757043552327
-◉ IMSI : 510116339717897
-─────────────────────
-◉ ADDRESS : http://maps.google.com/?q=-3.23929,105.33874
-SUMATERA SELATAN, KAB. OGAN KOMERING ILIR, TULUNG SELAPAN, UJUNG TANJUNG
-─────────────────────
-◉ DEVICE MODEL : VIVO 1904
-─────────────────────
-
-INTERNAL USE ONLY – hanya digunakan Untuk kepentingan lidik dan sidik.
-Dilarang untuk di-share atau dibagikan ke publik.`);
-        break;
-      case 'cp':
-        setInputData(`MSISDN: 6285232200026
-Age: 0 min
-LAC: 745559
-CI: 21
-LONG: 112.780701
-LAT: -7.280161
-IMSI: 510103242200026
-IMEI: 35413692558418
-Alamat: PROP:JAWA TIMUR,KAB:KOTA SURABAYA,KEC:MULYOREJO,KEL:KEL. MANYAR SABRANGAN
-Map: http://maps.google.com/maps?q=-7.280161,112.780701`);
-        break;
-      case 'hijrah':
-        setInputData(`🕵️ Hasil MSISDN Tracking
-
-TANGGAL: 2025-08-15 17:28:42
-MSISDN: 6285756347623
-AGE: 0 min
-CGI: 510-1-31392-25103619(4G)
-KOORDINAT: 0.87657,124.70193
-IMEI: NULL
-ALAMAT: Totokrata, Minahasa Tenggara
-MAPS: http://maps.google.com/maps?q=0.87657,124.70193`);
-        break;
-      case 'lodaya':
-        setInputData(`.:: RESULT FOR 6288704276XXX ::.
-2025-08-15 15:20:43
-
-MSISDN : 6288704276XXX
-PROVIDER : SMARTFREN
-
-LATITUDE : -5.11272
-LONGITUDE : 119.4231
-
-ALAMAT : JALAN BARUKANG RAYA, GUSUNG, UJUNG TANAH
-ALAMAT 1 : Jl. Barukang Raya No.124, Gusung, Makassar
-
-MAP : https://maps.google.com/maps?q=-5.11272,119.4231`);
-        break;
-      default:
-        break;
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-md mx-auto">
@@ -457,43 +388,6 @@ MAP : https://maps.google.com/maps?q=-5.11272,119.4231`);
                 placeholder="Paste data hasil cekpos disini (format New ◉, CP, Hijrah, Lodaya, TEKAB, dll)"
                 className="w-full h-48 p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none font-mono text-sm text-black placeholder-gray-400"
               />
-            </div>
-
-            {/* Quick Sample Buttons */}
-            <div>
-              <span className="text-xs font-medium text-gray-500 block mb-1.5">
-                ⚡ Contoh Format:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => loadSample('formatnew')}
-                  className="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium py-1 px-2.5 rounded border border-indigo-200 transition cursor-pointer"
-                >
-                  Format Baru (◉)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => loadSample('cp')}
-                  className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-1 px-2.5 rounded border border-gray-300 transition cursor-pointer"
-                >
-                  CP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => loadSample('hijrah')}
-                  className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-1 px-2.5 rounded border border-gray-300 transition cursor-pointer"
-                >
-                  Hijrah
-                </button>
-                <button
-                  type="button"
-                  onClick={() => loadSample('lodaya')}
-                  className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-1 px-2.5 rounded border border-gray-300 transition cursor-pointer"
-                >
-                  Lodaya
-                </button>
-              </div>
             </div>
 
             <div className="flex gap-2">
