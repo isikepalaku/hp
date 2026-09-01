@@ -4,7 +4,7 @@ Aplikasi web sederhana untuk memproses data pelanggan dengan format CP (Customer
 
 ## 🚀 Fitur
 
-- ✅ Support 3 format data (CP, Hijrah, Lodaya)
+- ✅ Support berbagai format data (CP, Hijrah, Lodaya, TEKAB / Tracking Phone, dll.)
 - ✅ Auto-generated ID (maksimal 3 digit)
 - ✅ Timestamp otomatis dengan timezone Jakarta (WIB)
 - ✅ Masking MSISDN untuk privasi
@@ -17,6 +17,31 @@ Aplikasi web sederhana untuk memproses data pelanggan dengan format CP (Customer
 
 1. Buka halaman Data Processor
 2. Paste data dengan salah satu format berikut:
+
+**Format Baru (Bullet ◉ / formatnew.md):**
+```
+WARNING!!!DILARANG MENYEBARKAN TEXT INI
+
+─────────────────────
+◉ MSISDN : 6283160368754
+◉ PERIOD : 0 mins 2026-09-01 15:19
+◉ TAC : 
+◉ ENB : 
+◉ LAC : NULL
+◉ LAT : -3.23929
+◉ LONG : 105.33874
+◉ IMEI : 869757043552327
+◉ IMSI : 510116339717897
+─────────────────────
+◉ ADDRESS : http://maps.google.com/?q=-3.23929,105.33874
+SUMATERA SELATAN, KAB. OGAN KOMERING ILIR, TULUNG SELAPAN, UJUNG TANJUNG
+─────────────────────
+◉ DEVICE MODEL : VIVO 1904
+─────────────────────
+
+INTERNAL USE ONLY – hanya digunakan Untuk kepentingan lidik dan sidik.
+Dilarang untuk di-share atau dibagikan ke publik.
+```
 
 **Format CP:**
 ```
@@ -58,6 +83,24 @@ ALAMAT : JALAN BARUKANG RAYA, GUSUNG, UJUNG TANAH
 ALAMAT 1 : Jl. Barukang Raya No.124, Gusung, Makassar
 
 MAP : https://maps.google.com/maps?q=-5.11272,119.4231
+```
+
+**Format TEKAB / Tracking Phone:**
+```
+TRACKING PHONE
+
+Tanggal 29 Agu 2026 pukul 15:01:43 WIB
+MOBILE NUMBER: 6289685782284
+WHATSAPP: ✅ REGISTERED
+TERAKHIR AKTIF: 0 SECONDS
+MCC 510-MNC 89 = Tri (Indonesia)
+LAC: 43056-CID: 103366728
+DATA IMSI: 510897186514363
+DATA IMEI: -
+DATA KOORDINAT: LAT: -6.94307 LON: 107.72656
+GOOGLE MAPS: https://www.google.com/maps?q=-6.94307,107.72656
+KEDIAMAN: INDONESIA
+JENIS HP DAN TYPE HP: -
 ```
 3. Klik tombol "🔄 Proses Data"
 4. Hasil akan ditampilkan dengan format:
