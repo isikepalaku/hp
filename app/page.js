@@ -22,7 +22,7 @@ export default function Home() {
               <span className="text-xl mr-2">📊</span>
               Data Processor
               <p className="text-sm mt-1 opacity-90">
-                Proses format CP, Format Baru (◉), Lodaya, Hijrah, dll. dengan timestamp Jakarta
+                Proses format Cek Nomor (✅), CP, Format Baru (◉), Lodaya, Hijrah, dll. dengan timestamp Jakarta
               </p>
             </Link>
           </div>

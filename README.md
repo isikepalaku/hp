@@ -18,6 +18,91 @@ Aplikasi web sederhana untuk memproses data pelanggan dengan format CP (Customer
 1. Buka halaman Data Processor
 2. Paste data dengan salah satu format berikut:
 
+**Format Hasil Cek Nomor (✅ / 3.md):**
+```
+✅ HASIL CEK NOMOR
+📱 Nomor : 085726847238
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+* NO: 6285726847238
+* OPERATOR: Indosat Ooredoo
+* STATUS: Tidak ada Data
+* TANGGAL EVENT: Tidak ada Data
+
+📱 *DATA PERANGKAT*
+* IMEI: Tidak ada Data
+* IMSI: Tidak ada Data
+* PERANGKAT: Tidak ada Data
+
+📡 *DATA SELULER*
+* MCC: Tidak ada Data
+* MNC: Tidak ada Data
+* TIPE JARINGAN: Tidak ada Data
+* CGI: Tidak ada Data
+* LAC: 905005
+* CID: 71
+* ENODEB ID: Tidak ada Data
+
+📍 *DATA LOKASI*
+* KOORDINAT: -5.136, 119.4045
+* LOKASI: Tidak ada Data
+* ALAMAT OSM: Jalan Ujung Pandang, Bulogading, Ujung Pandang, Makassar, Sulawesi Selatan, 90171, Indonesia
+* RADIUS: ~236 m (model 4G LTE, conf 60%)
+* AZIMUTH: Tidak ada Data
+* CONFIDENCE: 60.0%
+* LEBAR SEKTOR: ~92° (beam azimuth)
+* MAPS: https://www.google.com/maps/search/?api=1&query=-5.136,119.4045
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Sisa limit hari ini : 37 dari 50
+```
+
+**Format Confidential Data (4.md):**
+```
+=================
+CONFIDENTIAL DATA
+=================
+
+Diperiksa : 03-09-2026 20:00 WIB
+Update : 2026-09-03 20:00:13
+Lokasi diperbarui 4 detik lalu
+
+Number : 087788699971
+SIM : 510113546383093
+IMEI : 355326621448299
+Device : SAMSUNG Galaxy A55
+Carrier : XL Axiata
+Network : 4G
+Cell : 650739 | CI : 4
+Sector : 1 (Azimuth: 60°)
+Direction : North East
+Radius : 500 meters
+Koordinat : -6.201561111111111, 106.88563055555557
+Zone : RAWAMANGUN, Pulo Gadung, Kota Jakarta Timur, Provinsi DKI Jakarta
+Alamat : RAWAMANGUN, Pulo Gadung, Kota Jakarta Timur, Provinsi DKI Jakarta
+Jalan Flamboyan, RW 11, Rawamangun, Pulo Gadung, Jakarta Timur, Daerah Khusus Ibukota Jakarta, 13220, Indonesia
+Maps : https://maps.google.co.id/maps?q=-6.201561111111111,106.88563055555557
+
+——————————————————
+FOR LAW ENFORCEMENT ONLY
+——————————————————
+```
+
+**Format Bullet ・ (5.md):**
+```
+────────────────────────
+・ MSISDN : 6285136416925
+・ AGE : 30
+・ LAC: 346145
+・ CID : 21
+・ LAT : -3.781720
+・ LONG : 119.995850
+・ IMEI : 86771207954609
+・ IMSI : 510103690416925
+・ ADDRESS : PROP:SULAWESI SELATAN,KAB:SIDENRENG RAPPANG,KEC:PITU RIAWA,KEL:BETAO
+・ MAPS : https://maps.google.com/maps?q=-3.781720,119.995850
+────────────────────────
+```
+
 **Format Baru (Bullet ◉ / formatnew.md):**
 ```
 WARNING!!!DILARANG MENYEBARKAN TEXT INI

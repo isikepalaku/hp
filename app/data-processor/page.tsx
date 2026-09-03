@@ -12,8 +12,8 @@ export default function DataProcessor() {
     if (!val) return '0 min';
     const clean = val.trim();
 
-    // Check for seconds: e.g. "0 SECONDS", "45 sec", "120 seconds", "0s"
-    const secMatch = clean.match(/^(\d+)\s*(?:sec(?:ond)?s?|s)\b/i);
+    // Check for seconds: e.g. "0 SECONDS", "45 sec", "120 seconds", "0s", "4 detik"
+    const secMatch = clean.match(/^(\d+)\s*(?:sec(?:ond)?s?|s|detik)\b/i);
     if (secMatch) {
       const sec = parseInt(secMatch[1], 10);
       if (sec === 0) return '0 min';
@@ -21,8 +21,8 @@ export default function DataProcessor() {
       return `${Math.round(sec / 60)} min`;
     }
 
-    // Check for minutes: e.g. "0 mins 2026-09-01 15:19", "0 min", "9 mins", "15 minutes", "5m"
-    const minMatch = clean.match(/^(\d+)\s*(?:min(?:ute)?s?|m)\b/i);
+    // Check for minutes: e.g. "0 mins 2026-09-01 15:19", "0 min", "9 mins", "15 minutes", "5m", "5 menit"
+    const minMatch = clean.match(/^(\d+)\s*(?:min(?:ute)?s?|m|menit)\b/i);
     if (minMatch) {
       return `${minMatch[1]} min`;
     }
@@ -38,13 +38,38 @@ export default function DataProcessor() {
       return '0 min';
     }
 
+    // Direct numeric check e.g. "30"
+    if (/^\d+$/.test(clean)) {
+      return `${clean} min`;
+    }
+
     return clean;
+  };
+
+  const isEmptyValue = (val: string | undefined): boolean => {
+    if (!val) return true;
+    const clean = val.trim().toUpperCase();
+    return (
+      clean === '' ||
+      clean === '-' ||
+      clean === 'NULL' ||
+      clean === 'NONE' ||
+      clean === 'TIDAK ADA DATA' ||
+      clean === 'TIDAK ADA' ||
+      clean === 'NO DATA' ||
+      clean === 'N/A' ||
+      clean === 'NOT AVAILABLE' ||
+      clean === 'UNKNOWN'
+    );
   };
 
   const normalizeMsisdn = (rawMsisdn: string): string => {
     if (!rawMsisdn || rawMsisdn === '-') return '-';
     // Remove leading/trailing spaces, quotes, + sign
     let cleaned = rawMsisdn.replace(/[\s+"]/g, '');
+    if (cleaned.startsWith('08')) {
+      cleaned = '628' + cleaned.slice(2);
+    }
     if (cleaned.length > 8) {
       return cleaned.substring(0, 4) + '#####' + cleaned.substring(cleaned.length - 4);
     }
@@ -55,10 +80,10 @@ export default function DataProcessor() {
     const trimmed = line.trim();
     if (!trimmed) return true;
 
-    // Check divider patterns (---, ───, ===, ***, ~~~, etc.)
+    // Check divider patterns (---, ───, ===, ***, ~~~, ━━━, etc.)
     if (/^[-—─━_=*~–\s]{3,}$/.test(trimmed)) return true;
 
-    // Check warning, disclaimer, header banners, provider headers
+    // Check warning, disclaimer, header banners, provider headers, section headers
     const lower = trimmed.toLowerCase();
     if (
       lower.includes('.:: result') ||
@@ -69,6 +94,14 @@ export default function DataProcessor() {
       lower.includes('address information') ||
       lower.includes('device information') ||
       lower.includes('hasil msisdn tracking') ||
+      lower.includes('hasil cek nomor') ||
+      lower.includes('confidential data') ||
+      lower.includes('confidential') ||
+      lower.includes('law enforcement') ||
+      lower.includes('data perangkat') ||
+      lower.includes('data seluler') ||
+      lower.includes('data lokasi') ||
+      lower.includes('sisa limit') ||
       lower.includes('dilarang') ||
       lower.includes('warning') ||
       lower.includes('internal use only') ||
@@ -80,7 +113,8 @@ export default function DataProcessor() {
       lower.includes('cek update manual') ||
       lower.startsWith('mcc') ||
       lower.startsWith('⚜️') ||
-      lower.startsWith('🕵️')
+      lower.startsWith('🕵️') ||
+      lower.startsWith('✅')
     ) {
       return true;
     }
@@ -144,18 +178,23 @@ export default function DataProcessor() {
       // Strip bullet icons, emojis, prefix dashes, symbols from the beginning of line
       // E.g.: "◉ MSISDN : 6283160368754" -> "MSISDN : 6283160368754"
       // "- Period : 9 mins" -> "Period : 9 mins"
+      // "* NO: 6285726847238" -> "NO: 6285726847238"
+      // "・ MSISDN : 6285136416925" -> "MSISDN : 6285136416925"
       const strippedLine = originalLine
-        .replace(/^[\s•●◉○■◆□▲▼►◄\-\*>\+~#⚜️📡🏠💻🕵️📱🔍📍]+/, '')
+        .replace(/^[\s•●◉○■◆□▲▼►◄\-\*>\+~#⚜️📡🏠💻🕵️📱🔍📍✅📊📶🌐・·]+/, '')
         .trim();
 
       const colonIdx = strippedLine.indexOf(':');
 
       if (colonIdx !== -1) {
-        const key = strippedLine.slice(0, colonIdx).trim().toUpperCase();
-        const value = strippedLine.slice(colonIdx + 1).trim();
+        const rawKey = strippedLine.slice(0, colonIdx).trim().toUpperCase();
+        // Remove markdown formatting wrappers if any, e.g. *NO* -> NO
+        const key = rawKey.replace(/^[*_`]+|[*_`]+$/g, '').trim();
+        let value = strippedLine.slice(colonIdx + 1).trim();
+        value = value.replace(/^[*_`]+|[*_`]+$/g, '').trim();
 
         // Skip metadata lines that shouldn't override standard fields
-        if (key === 'TANGGAL' || key === 'TIMESTAMP' || key === 'WHATSAPP') continue;
+        if (key === 'TANGGAL' || key === 'TIMESTAMP' || key === 'WHATSAPP' || key === 'DIPERIKSA' || key === 'UPDATE') continue;
         if (key === 'PROVIDER' || key.startsWith('MCC')) continue;
         if (key === 'TAC' || key === 'ENB') continue;
 
@@ -170,9 +209,20 @@ export default function DataProcessor() {
           key === 'TARGET' ||
           key === 'MDN' ||
           key === 'NO TELEPON' ||
-          key === 'NOMOR TELEPON'
+          key === 'NOMOR TELEPON' ||
+          key === 'NOMOR' ||
+          key === 'NO' ||
+          key === 'NO.' ||
+          key === 'NUMBER'
         ) {
-          dataMap['MSISDN'] = value;
+          if (!isEmptyValue(value)) {
+            // Prioritize numbers starting with '62' if overwriting or if unset
+            if (!dataMap['MSISDN'] || (!dataMap['MSISDN'].startsWith('62') && value.startsWith('62'))) {
+              dataMap['MSISDN'] = value;
+            } else if (!dataMap['MSISDN']) {
+              dataMap['MSISDN'] = value;
+            }
+          }
         } else if (
           key === 'TERAKHIR AKTIF' ||
           key === 'PERIOD' ||
@@ -181,7 +231,9 @@ export default function DataProcessor() {
           key === 'LAST SEEN' ||
           key === 'DURASI'
         ) {
-          dataMap['Age'] = normalizeAge(value);
+          if (!isEmptyValue(value)) {
+            dataMap['Age'] = normalizeAge(value);
+          }
         } else if (
           key === 'DATA IMEI' ||
           key === 'IMEI' ||
@@ -189,7 +241,7 @@ export default function DataProcessor() {
           key === 'NO IMEI' ||
           key === 'NOMOR IMEI'
         ) {
-          if (value && value.toUpperCase() !== 'NULL' && value.toUpperCase() !== 'NONE' && value !== '-') {
+          if (!isEmptyValue(value)) {
             dataMap['IMEI'] = value;
           }
         } else if (
@@ -201,39 +253,60 @@ export default function DataProcessor() {
           key === 'DEVICE NAME' ||
           key === 'DEVICE TYPE' ||
           key === 'PERANGKAT' ||
-          key === 'TIPE HP'
+          key === 'TIPE HP' ||
+          key === 'DEVICE'
         ) {
-          if (value && value.toUpperCase() !== 'NULL' && value.toUpperCase() !== 'NONE' && value !== '-') {
+          if (!isEmptyValue(value)) {
             dataMap['MODEL'] = value;
           }
         } else if (
           key === 'GOOGLE MAPS' ||
           key === 'MAPS' ||
           key === 'MAP' ||
-          key === 'LOKASI' ||
-          key === 'LOCATION' ||
           key === 'GOOGLE MAP' ||
           key === 'LINK MAPS' ||
           key === 'LINK MAP' ||
           key === 'URL MAPS'
         ) {
-          dataMap['Map'] = value;
+          if (!isEmptyValue(value)) {
+            dataMap['Map'] = value;
+          }
+        } else if (key === 'LOKASI' || key === 'LOCATION') {
+          if (!isEmptyValue(value)) {
+            if (/^https?:\/\//i.test(value) || value.includes('maps.google') || value.includes('google.com/maps')) {
+              dataMap['Map'] = value;
+            } else if (!dataMap['Alamat'] && !dataMap['ALAMAT OSM']) {
+              dataMap['Alamat'] = value;
+            }
+          }
         } else if (key.startsWith('MAPPING AREA') || key.startsWith('MAPPING_AREA')) {
-          dataMap['MAPPING_AREA'] = value;
+          if (!isEmptyValue(value)) {
+            dataMap['MAPPING_AREA'] = value;
+          }
         } else if (key === 'KOORDINAT') {
-          const coords = value.split(',');
-          if (coords.length === 2) {
-            dataMap['LAT'] = coords[0].trim();
-            dataMap['LONG'] = coords[1].trim();
+          if (!isEmptyValue(value)) {
+            const coords = value.split(',');
+            if (coords.length === 2) {
+              dataMap['LAT'] = coords[0].trim();
+              dataMap['LONG'] = coords[1].trim();
+            }
           }
         } else if (key === 'LATITUDE' || key === 'LAT' || key === 'LATI') {
-          dataMap['LAT'] = value;
+          if (!isEmptyValue(value)) dataMap['LAT'] = value;
         } else if (key === 'LONGITUDE' || key === 'LONG' || key === 'LON' || key === 'LNG') {
-          dataMap['LONG'] = value;
+          if (!isEmptyValue(value)) dataMap['LONG'] = value;
         } else if (key === 'CELLID' || key === 'CID') {
-          dataMap['CI'] = value;
+          if (!isEmptyValue(value)) dataMap['CI'] = value;
         } else if (key === 'ALAMAT 1') {
-          dataMap['ALAMAT 1'] = value;
+          if (!isEmptyValue(value)) dataMap['ALAMAT 1'] = value;
+        } else if (
+          key === 'ALAMAT OSM' ||
+          key === 'ALAMAT_OSM' ||
+          key === 'OSM' ||
+          key === 'ALAMAT GOOGLE' ||
+          key === 'ALAMAT MAPS'
+        ) {
+          if (!isEmptyValue(value)) dataMap['ALAMAT OSM'] = value;
         } else if (
           key === 'ALAMAT' ||
           key === 'ALAMAT LENGKAP' ||
@@ -241,26 +314,37 @@ export default function DataProcessor() {
           key === 'ALAMAT TKP' ||
           key === 'POSISI'
         ) {
-          // If the address value is a map URL, treat it as Map URL
-          if (/^https?:\/\//i.test(value) || value.includes('maps.google') || value.includes('google.com/maps')) {
-            dataMap['Map'] = value;
-          } else {
-            dataMap['Alamat'] = value;
+          if (!isEmptyValue(value)) {
+            // If the address value is a map URL, treat it as Map URL
+            if (/^https?:\/\//i.test(value) || value.includes('maps.google') || value.includes('google.com/maps')) {
+              dataMap['Map'] = value;
+            } else {
+              dataMap['Alamat'] = value;
+            }
           }
         } else if (key === 'KEDIAMAN') {
-          dataMap['KEDIAMAN'] = value;
+          if (!isEmptyValue(value)) dataMap['KEDIAMAN'] = value;
         } else if (key === 'PROVINCE' || key === 'PROVINSI' || key === 'PROP') {
-          dataMap['Province'] = value;
+          if (!isEmptyValue(value)) dataMap['Province'] = value;
         } else if (key === 'KAB' || key === 'KABUPATEN' || key === 'KOTA') {
-          dataMap['Kab'] = value;
+          if (!isEmptyValue(value)) dataMap['Kab'] = value;
         } else if (key === 'KEC' || key === 'KECAMATAN') {
-          dataMap['Kec'] = value;
+          if (!isEmptyValue(value)) dataMap['Kec'] = value;
         } else if (key === 'KEL' || key === 'KELURAHAN' || key === 'DESA') {
-          dataMap['Kel'] = value;
+          if (!isEmptyValue(value)) dataMap['Kel'] = value;
         } else {
-          dataMap[key] = value;
+          if (!isEmptyValue(value)) dataMap[key] = value;
         }
       } else {
+        // Check for standalone relative time lines, e.g. "Lokasi diperbarui 4 detik lalu", "diperbarui 10 menit lalu"
+        const timeAgoMatch = strippedLine.match(/(?:diperbarui|terakhir\s+aktif|last\s+seen|update)\s+(\d+)\s*(detik|sec(?:ond)?s?|s|menit|min(?:ute)?s?|m|jam|hour(?:s)?|h)\b/i);
+        if (timeAgoMatch) {
+          const num = timeAgoMatch[1];
+          const unit = timeAgoMatch[2].toLowerCase();
+          dataMap['Age'] = normalizeAge(`${num} ${unit}`);
+          continue;
+        }
+
         // Line without a colon ':' only captures address if explicitly preceded by ADDRESS or ALAMAT
         // E.g. in formatnew.md:
         // ◉ ADDRESS : http://maps.google.com/?q=-3.23929,105.33874
@@ -282,11 +366,11 @@ export default function DataProcessor() {
     // Determine DEVICE / IMEI
     let deviceValue = '-';
     const candidateImei = dataMap['IMEI'] || dataMap['DEVICE'];
-    if (candidateImei && candidateImei !== '-' && candidateImei.toUpperCase() !== 'NULL' && candidateImei.toUpperCase() !== 'NONE') {
+    if (candidateImei && !isEmptyValue(candidateImei)) {
       deviceValue = candidateImei;
     } else {
       const candidateModel = dataMap['MODEL'];
-      if (candidateModel && candidateModel !== '-' && candidateModel.toUpperCase() !== 'NULL' && candidateModel.toUpperCase() !== 'NONE') {
+      if (candidateModel && !isEmptyValue(candidateModel)) {
         deviceValue = candidateModel;
       }
     }
@@ -295,6 +379,8 @@ export default function DataProcessor() {
     let alamatValue = '-';
     if (dataMap['ALAMAT 1']) {
       alamatValue = dataMap['ALAMAT 1'];
+    } else if (dataMap['ALAMAT OSM']) {
+      alamatValue = dataMap['ALAMAT OSM'];
     } else if (dataMap['Alamat']) {
       alamatValue = dataMap['Alamat'];
     } else if (dataMap['Province'] || dataMap['Kab'] || dataMap['Kec'] || dataMap['Kel']) {
@@ -385,7 +471,7 @@ Map: ${mapValue}`;
               <textarea
                 value={inputData}
                 onChange={(e) => setInputData(e.target.value)}
-                placeholder="Paste data hasil cekpos disini (format New ◉, CP, Hijrah, Lodaya, TEKAB, dll)"
+                placeholder="Paste data hasil cekpos disini (format Cek Nomor ✅, New ◉, CP, Hijrah, Lodaya, TEKAB, dll)"
                 className="w-full h-48 p-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none font-mono text-sm text-black placeholder-gray-400"
               />
             </div>
@@ -433,7 +519,7 @@ Map: ${mapValue}`;
         </div>
 
         <div className="mt-4 text-center text-xs text-gray-600">
-          💡 Mendukung format baru (◉), CP, Hijrah, Lodaya, TEKAB / Tracking Phone, & lainnya
+          💡 Mendukung format Cek Nomor (✅), format baru (◉), CP, Hijrah, Lodaya, TEKAB / Tracking Phone, & lainnya
         </div>
       </div>
     </div>
